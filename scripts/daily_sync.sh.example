@@ -1,0 +1,17 @@
+#!/bin/bash
+# Vitals daily sync — launchd entry point template.
+# Copy to `daily_sync.sh`, edit paths, `chmod +x`, then load the plist.
+
+set -euo pipefail
+
+REPO_DIR="$HOME/path/to/vitals"
+cd "$REPO_DIR"
+
+source .venv/bin/activate
+export PATH="$REPO_DIR/.venv/bin:$PATH"
+
+# Skip intraday HR in cron — it's the biggest pull and rarely needed
+# more than once a day. Run a manual `vitals sync` to backfill.
+vitals sync --skip-intraday
+
+vitals briefing > "briefings/$(date +%F).md"
